@@ -96,6 +96,20 @@
 
         .top-clear-btn { margin: 0 0 18px; min-height: 44px; padding: 10px; font-size: 0.95rem; }
         
+        /* Sign-in screen */
+        body.auth-pending > * { visibility: hidden; }
+        #authView { display: none; }
+        body.need-auth #authView { display: block; }
+        body.need-auth #inputSlide, body.need-auth #documentView, body.need-auth #archiveView { display: none !important; }
+        .auth-or { display: flex; align-items: center; gap: 10px; margin: 18px 0 8px; color: #5b6b72; font-size: 0.9rem; }
+        .auth-or::before, .auth-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+        .btn-google { background: #fff; color: var(--deep); border-color: var(--line); display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .auth-msg { min-height: 1.3em; margin: 10px 0 0; font-size: 0.95rem; color: #B42318; text-align: center; }
+        .auth-msg.ok { color: var(--deep); }
+        .link-btn { background: none; border: 0; color: var(--slate); text-decoration: underline; font-family: inherit; font-weight: 600; font-size: 0.95rem; min-height: 44px; padding: 0 6px; width: auto; margin: 4px 0 0; }
+        .who-bar { text-align: center; font-size: 0.85rem; color: #5b6b72; margin: 6px 0 0; }
+        .verify-line { margin-top: calc(6px * var(--s, 1)); }
+
         @media print {
             /* Real letter margins. The letter keeps its on-screen look and is scaled
                down only as much as needed to stay on one page (see fitLetterToPage). */
@@ -110,13 +124,42 @@
         }
     </style>
 </head>
-<body>
+<body class="auth-pending">
+
+    <div class="slide-card no-print" id="authView">
+        <div class="logo-preview">
+            <img src="hms-logo.png" alt="Home Mortgage Solutions, LLC">
+            <h1 class="brand-title">Pre-approval <span>portal</span></h1>
+            <p class="brand-sub">For the Home Mortgage Solutions team</p>
+        </div>
+        <h2 id="authTitle">Sign in</h2>
+        <button type="button" class="btn-google" id="googleBtn" onclick="signInGoogle()">
+            <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+            Sign in with Google
+        </button>
+        <div class="auth-or">or use your work email</div>
+        <div class="input-group">
+            <label for="authEmail">Work email</label>
+            <input type="email" id="authEmail" autocomplete="username" placeholder="name@hmsloan.com">
+        </div>
+        <div class="input-group">
+            <label for="authPass">Password</label>
+            <input type="password" id="authPass" autocomplete="current-password" placeholder="At least 8 characters">
+        </div>
+        <button type="button" class="btn-gold" id="authGo" onclick="authSubmit()">Sign in</button>
+        <p class="auth-msg" id="authMsg" role="status"></p>
+        <p style="text-align:center;margin:6px 0 0">
+            <button type="button" class="link-btn" id="authSwap" onclick="toggleAuthMode()">First time? Create my login</button>
+            <button type="button" class="link-btn" onclick="forgotPassword()">Forgot password</button>
+        </p>
+        <p class="card-foot"><span class="nowrap">Home Mortgage Solutions, LLC NMLS 168687</span> &bull; <span class="nowrap">Equal Housing Opportunity</span></p>
+    </div>
 
     <div class="slide-card no-print" id="inputSlide">
         <div class="logo-preview">
             <img src="hms-logo.png" alt="Home Mortgage Solutions, LLC">
             <h1 class="brand-title">Pre-approval <span>portal</span></h1>
-            <p class="brand-sub">Archives sync across phone and desktop</p>
+            <p class="brand-sub">Saved letters sync across phone and desktop for 90 days</p>
         </div>
 
         <button class="top-clear-btn btn-quiet" onclick="resetPortal()">Start a new letter / clear form</button>
@@ -185,6 +228,7 @@
             <button class="btn-outline" onclick="saveToArchives()">Save letter</button>
             <button class="btn-outline" onclick="showArchives()">Saved letters</button>
         </div>
+        <p class="who-bar"><span id="whoAmI"></span> &bull; <button type="button" class="link-btn" style="min-height:0;padding:0" onclick="signOutNow()">Sign out</button></p>
         <p class="card-foot"><span class="nowrap">Home Mortgage Solutions, LLC NMLS 168687</span> &bull; <span class="nowrap">Equal Housing Opportunity</span></p>
     </div>
     
@@ -231,7 +275,8 @@
                         <span id="sigEmail"></span>
                     </div>
                 </div>
-                <div class="letter-foot"><span class="nowrap">Home Mortgage Solutions, LLC NMLS 168687</span> &bull; <span class="nowrap">Equal Housing Opportunity</span></div>
+                <div class="letter-foot"><span class="nowrap">Home Mortgage Solutions, LLC NMLS 168687</span> &bull; <span class="nowrap">Equal Housing Opportunity</span>
+                    <div class="verify-line">To verify this pre-approval, call Home Mortgage Solutions at <span class="nowrap">423-339-8086</span> and give the validation ID below.</div></div>
                 <div class="cert-id" id="validationIdOut"></div>
             </div>
         </div>
@@ -278,23 +323,115 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
-        // The HMS1 database only lets signed-in visitors in, so the page signs itself in
-        // quietly in the background (Firebase anonymous sign-in): no email, password or prompt.
-        let signInPromise = null;
-        function ensureSignedIn() {
-            const auth = firebase.auth();
-            if (auth.currentUser) return Promise.resolve(auth.currentUser);
-            if (!signInPromise) {
-                signInPromise = auth.signInAnonymously().catch(err => { signInPromise = null; throw err; });
-            }
-            return signInPromise;
-        }
-        ensureSignedIn().catch(err => console.error('Background sign-in failed', err));
+        // Only these people can use the portal. The database rules hold the same list, and they are what actually enforces it.
+        const TEAM = {
+            'jfb315@gmail.com': 'john', 'john@hmsloan.com': 'john',
+            'darrell@hmsloan.com': 'darrell',
+            'processor@hmsloan.com': 'kristie'
+        };
+        const KEEP_DAYS = 90;
+        const auth = firebase.auth();
+        let authMode = 'signin';
+        let signatures = {};
 
+        function teamKey(user) { return user && user.email ? TEAM[user.email.toLowerCase()] : null; }
+        function ensureSignedIn() {
+            return auth.currentUser && teamKey(auth.currentUser) ? Promise.resolve(auth.currentUser) : Promise.reject(new Error('Not signed in'));
+        }
+        function authMsg(text, ok) { const m = document.getElementById('authMsg'); m.textContent = text || ''; m.classList.toggle('ok', !!ok); }
+        function friendlyAuthError(e) {
+            const c = (e && e.code) || '';
+            if (c.includes('wrong-password') || c.includes('invalid-credential') || c.includes('invalid-login')) return 'That email and password don’t match. Try again or tap Forgot password.';
+            if (c.includes('user-not-found')) return 'No login for that email yet. Tap “First time? Create my login”.';
+            if (c.includes('email-already-in-use')) return 'That email already has a login. Sign in instead, or tap Forgot password.';
+            if (c.includes('weak-password')) return 'Use a password of at least 8 characters.';
+            if (c.includes('invalid-email')) return 'Check the email address.';
+            if (c.includes('popup-closed') || c.includes('cancelled-popup')) return '';
+            if (c.includes('popup-blocked') || c.includes('operation-not-supported') || c.includes('web-storage')) return 'Google sign-in isn’t available here. Use your work email and password on this device.';
+            if (c.includes('network')) return 'No internet connection. Try again.';
+            if (c.includes('too-many-requests')) return 'Too many tries. Wait a few minutes and try again.';
+            return 'Sign-in didn’t work. Try again.';
+        }
+        function toggleAuthMode() {
+            authMode = authMode === 'signin' ? 'create' : 'signin';
+            document.getElementById('authTitle').textContent = authMode === 'create' ? 'Create my login' : 'Sign in';
+            document.getElementById('authGo').textContent = authMode === 'create' ? 'Create my login' : 'Sign in';
+            document.getElementById('authSwap').textContent = authMode === 'create' ? 'Already have a login? Sign in' : 'First time? Create my login';
+            document.getElementById('authPass').setAttribute('autocomplete', authMode === 'create' ? 'new-password' : 'current-password');
+            authMsg('');
+        }
+        async function signInGoogle() {
+            authMsg('');
+            try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
+            catch (e) { authMsg(friendlyAuthError(e)); }
+        }
+        async function authSubmit() {
+            const email = document.getElementById('authEmail').value.trim().toLowerCase();
+            const pass = document.getElementById('authPass').value;
+            if (!email || !pass) { authMsg('Enter your work email and a password.'); return; }
+            if (!TEAM[email]) { authMsg('That email isn’t on the team list. Ask John to add it.'); return; }
+            if (authMode === 'create' && pass.length < 8) { authMsg('Use a password of at least 8 characters.'); return; }
+            const btn = document.getElementById('authGo'); btn.disabled = true;
+            try {
+                if (authMode === 'create') await auth.createUserWithEmailAndPassword(email, pass);
+                else await auth.signInWithEmailAndPassword(email, pass);
+            } catch (e) { authMsg(friendlyAuthError(e)); }
+            btn.disabled = false;
+        }
+        async function forgotPassword() {
+            const email = document.getElementById('authEmail').value.trim().toLowerCase();
+            if (!email) { authMsg('Type your work email above, then tap Forgot password.'); return; }
+            if (!TEAM[email]) { authMsg('That email isn’t on the team list.'); return; }
+            try { await auth.sendPasswordResetEmail(email); authMsg('Check your email for a link to set a new password.', true); }
+            catch (e) { authMsg(friendlyAuthError(e)); }
+        }
+        function signOutNow() { if (confirm('Sign out of the pre-approval portal on this device?')) auth.signOut(); }
+
+        // Signatures live in the database (team only), not in the public files.
+        async function loadSignatures() {
+            try {
+                const doc = await db.collection('hms_private').doc('signatures').get();
+                signatures = doc.exists ? doc.data() : {};
+                if (!signatures.john) {
+                    // One-time move of John's signature from the old public file into the database.
+                    const r = await fetch('john-sig.png', { cache: 'no-store' });
+                    if (r.ok) {
+                        const dataUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; r.blob().then(b => fr.readAsDataURL(b)); });
+                        await db.collection('hms_private').doc('signatures').set({ john: dataUrl }, { merge: true });
+                        signatures.john = dataUrl;
+                    }
+                }
+            } catch (e) { console.error('Signature load failed', e); }
+        }
+
+        // Saved letters are kept for 90 days, then removed the next time anyone on the team opens the portal.
+        async function cleanOldLetters() {
+            try {
+                const cutoff = firebase.firestore.Timestamp.fromMillis(Date.now() - KEEP_DAYS * 864e5);
+                const old = await db.collection('hms_preapprovals').where('createdAt', '<', cutoff).limit(200).get();
+                await Promise.all(old.docs.map(d => d.ref.delete()));
+            } catch (e) { console.error('Cleanup failed', e); }
+        }
+
+        setTimeout(() => { if (document.body.classList.contains('auth-pending')) { document.body.classList.remove('auth-pending'); document.body.classList.add('need-auth'); } }, 6000);
+        auth.onAuthStateChanged(async user => {
+            if (user && !teamKey(user)) {
+                authMsg((user.email || 'That account') + ' isn’t on the team list.');
+                await auth.signOut();
+                return;
+            }
+            document.body.classList.remove('auth-pending');
+            if (!user) { document.body.classList.add('need-auth'); return; }
+            document.body.classList.remove('need-auth');
+            document.getElementById('whoAmI').textContent = 'Signed in as ' + user.email;
+            if (!localStorage.getItem('hmsFormState')) document.getElementById('signatory').value = teamKey(user);
+            loadSignatures();
+            cleanOldLetters();
+        });
         const officers = {
             john: { name: "John Bischof", email: "john@hmsloan.com", phone: "(423) " + ["505", "9811"].join("-"), title: "Senior Mortgage Lender", nmls: "NMLS 165831", sigType: "image" },
-            darrell: { name: "Darrell Whitaker", email: "darrell@hmsloan.com", phone: "(423) " + ["505", "1376"].join("-"), title: "Mortgage Broker / Owner", nmls: "NMLS 168727", sigType: "text" },
-            kristie: { name: "Kristie Bruce", email: "processor@hmsloan.com", phone: "(423) 339-8086 ext. 4", title: "Loan Officer", nmls: "NMLS 163760", sigType: "text" }
+            darrell: { name: "Darrell Whitaker", email: "darrell@hmsloan.com", phone: "(423) " + ["505", "1376"].join("-"), title: "Owner and Mortgage Specialist", nmls: "NMLS 168727", sigType: "text" },
+            kristie: { name: "Kristie Bruce", email: "processor@hmsloan.com", phone: "(423) 339-8086 ext. 4", title: "Mortgage Specialist", nmls: "NMLS 163760", sigType: "text" }
         };
 
         let currentArchiveFilter = 'all';
@@ -470,7 +607,7 @@
             document.getElementById('sigName').innerText = officer.name;
             document.getElementById('sigTitle').innerText = officer.title;
             document.getElementById('sigEmail').innerText = officer.email;
-            document.getElementById('contactCallout').innerText = officer.name + " at " + officer.phone;
+            document.getElementById('contactCallout').innerText = officer.phone;
 
             const nmlsEl = document.getElementById('sigNmls');
             nmlsEl.innerText = officer.nmls ? officer.nmls + "\n" : "";
@@ -478,7 +615,7 @@
 
             const sigContainer = document.getElementById('sigContainer');
             if (officer.sigType === "image") {
-                sigContainer.innerHTML = `<img src="john-sig.png" class="sig-img" alt="">`;
+                sigContainer.innerHTML = signatures[sigKey] ? `<img src="${signatures[sigKey]}" class="sig-img" alt="">` : `<div class="sig-script">${officer.name}</div>`;
             } else {
                 sigContainer.innerHTML = `<div class="sig-script">${officer.name}</div>`;
             }
@@ -736,7 +873,9 @@
 
             try {
                 await ensureSignedIn();
+                const cutoff = firebase.firestore.Timestamp.fromMillis(Date.now() - KEEP_DAYS * 864e5);
                 const snapshot = await db.collection('hms_preapprovals')
+                    .where('createdAt', '>=', cutoff)
                     .orderBy('createdAt', 'desc')
                     .limit(100)
                     .get();
@@ -801,6 +940,8 @@
             const text = `HMS Pre-Approval Summary\nBorrower: ${document.getElementById('nameOut').innerText}\nProgram: ${document.getElementById('progOut').innerText}\nPrice: ${document.getElementById('priceOut').innerText}\nLoan: ${document.getElementById('loanOut').innerText}\nDown: ${document.getElementById('downOut').innerText}\nValid Until: ${document.getElementById('expireOut').innerText}\n${document.getElementById('extraReqOut').innerText ? 'Additional Requirement: ' + document.getElementById('extraReqOut').innerText + '\n' : ''}${document.getElementById('validationIdOut').innerText}`;
             navigator.clipboard.writeText(text);
         }
+
+        document.getElementById('authPass').addEventListener('keydown', e => { if (e.key === 'Enter') authSubmit(); });
 
         window.onload = function() {
             loadFormState();
