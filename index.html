@@ -90,10 +90,8 @@
         .archive-item { background: #F5F5F5; border: 1px solid var(--line); border-radius: 14px; padding: 15px; margin-bottom: 12px; }
         .archive-item strong { color: var(--deep); font-family: 'Poppins', sans-serif; }
 
-        .filter-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 18px; }
+        .other-lo { display: flex; align-items: center; gap: 10px; margin: -6px 0 16px; } .other-lo label { margin: 0; font-weight: 600; color: #5b6b72; font-size: 0.95rem; } .other-lo select { width: auto; flex: 1; min-height: 44px; padding: 8px 12px; font-size: 0.95rem; }
         .top-row { margin: 0 0 18px; } .top-row button { min-height: 44px; padding: 10px; font-size: 0.95rem; }
-        .filter-btn { min-width: 0; min-height: 44px; padding: 10px 2px; margin: 0; font-size: 0.9rem; background: var(--pale); color: var(--deep); border-radius: 999px; border: none; font-weight: 600; }
-        .filter-btn.active { background: var(--deep); color: white; }
 
         .top-clear-btn { margin: 0 0 18px; min-height: 44px; padding: 10px; font-size: 0.95rem; }
         
@@ -300,13 +298,17 @@
     </div>
 
     <div id="archiveView" class="slide-card no-print">
-        <h2>Saved pre-approvals</h2>
+        <h2 id="archiveTitle">My saved letters</h2>
 
-        <div class="filter-bar">
-            <button class="filter-btn" onclick="setArchiveFilter('john')" id="filter-john">John</button>
-            <button class="filter-btn" onclick="setArchiveFilter('darrell')" id="filter-darrell">Darrell</button>
-            <button class="filter-btn" onclick="setArchiveFilter('kristie')" id="filter-kristie">Kristie</button>
-            <button class="filter-btn active" onclick="setArchiveFilter('all')" id="filter-all">All</button>
+        <div class="other-lo">
+            <label for="loPick">Showing</label>
+            <select id="loPick" onchange="setArchiveFilter(this.value)">
+                <option value="mine">My letters</option>
+                <option value="john">John's letters</option>
+                <option value="darrell">Darrell's letters</option>
+                <option value="kristie">Kristie's letters</option>
+                <option value="all">Everyone's letters</option>
+            </select>
         </div>
 
         <p id="archiveStatus" style="text-align:center; color:#5b6b72; font-size:0.9rem;">Loading...</p>
@@ -419,6 +421,8 @@
             if (!user) { document.body.classList.add('need-auth'); return; }
             document.body.classList.remove('need-auth');
             document.getElementById('whoAmI').textContent = 'Signed in as ' + user.email;
+            const mine = teamKey(user);
+            document.querySelectorAll('#loPick option').forEach(o => { o.hidden = o.value === mine; });
             if (!localStorage.getItem('hmsFormState')) document.getElementById('signatory').value = teamKey(user);
             loadSignatures();
             cleanOldLetters();
@@ -821,9 +825,13 @@
         }
 
         function setArchiveFilter(filter) {
+            const me = teamKey(auth.currentUser);
+            if (filter === 'mine' || filter === me) filter = me || 'all';
             currentArchiveFilter = filter;
-            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-            document.getElementById('filter-' + filter).classList.add('active');
+            const pick = document.getElementById('loPick');
+            pick.value = filter === me ? 'mine' : filter;
+            const first = officers[filter] ? officers[filter].name.split(' ')[0] : '';
+            document.getElementById('archiveTitle').textContent = filter === me ? 'My saved letters' : (filter === 'all' ? 'Everyone\u2019s saved letters' : first + '\u2019s saved letters');
             renderArchiveList();
         }
 
@@ -843,7 +851,7 @@
             if (filtered.length === 0) {
                 status.innerText = currentArchiveFilter === 'all' 
                     ? "No saved pre-approvals yet." 
-                    : "No pre-approvals for this officer.";
+                    : "No saved letters here yet.";
                 list.innerHTML = "";
                 return;
             }
@@ -890,8 +898,7 @@
                     allArchiveDocs.push({ id: doc.id, data: doc.data() });
                 });
 
-                const currentOfficer = document.getElementById('signatory').value;
-                setArchiveFilter(currentOfficer || 'all');
+                setArchiveFilter('mine');
                 
             } catch (err) {
                 console.error(err);
