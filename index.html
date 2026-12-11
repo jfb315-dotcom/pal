@@ -90,8 +90,9 @@
         .archive-item { background: #F5F5F5; border: 1px solid var(--line); border-radius: 14px; padding: 15px; margin-bottom: 12px; }
         .archive-item strong { color: var(--deep); font-family: 'Poppins', sans-serif; }
 
-        .filter-bar { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
-        .filter-btn { flex: 1; min-width: 70px; min-height: 44px; padding: 10px 6px; margin: 0; font-size: 0.9rem; background: var(--pale); color: var(--deep); border-radius: 999px; border: none; font-weight: 600; }
+        .filter-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 18px; }
+        .top-row { margin: 0 0 18px; } .top-row button { min-height: 44px; padding: 10px; font-size: 0.95rem; }
+        .filter-btn { min-width: 0; min-height: 44px; padding: 10px 2px; margin: 0; font-size: 0.9rem; background: var(--pale); color: var(--deep); border-radius: 999px; border: none; font-weight: 600; }
         .filter-btn.active { background: var(--deep); color: white; }
 
         .top-clear-btn { margin: 0 0 18px; min-height: 44px; padding: 10px; font-size: 0.95rem; }
@@ -158,10 +159,13 @@
         <div class="logo-preview">
             <img src="hms-logo.png" alt="Home Mortgage Solutions, LLC">
             <h1 class="brand-title">Pre-approval <span>portal</span></h1>
-            <p class="brand-sub">Saved letters sync across phone and desktop for 90 days</p>
+            <p class="brand-sub">Saved letters sync on all your devices</p>
         </div>
 
-        <button class="top-clear-btn btn-quiet" onclick="resetPortal()">Start a new letter / clear form</button>
+        <div class="btn-row top-row">
+            <button class="btn-outline" onclick="showArchives()">Saved letters</button>
+            <button class="btn-quiet" onclick="resetPortal()">New letter</button>
+        </div>
 
         <div class="input-group">
             <label>Borrower name <span class="req">*</span></label>
@@ -299,10 +303,10 @@
         <h2>Saved pre-approvals</h2>
 
         <div class="filter-bar">
-            <button class="filter-btn active" onclick="setArchiveFilter('all')" id="filter-all">All</button>
             <button class="filter-btn" onclick="setArchiveFilter('john')" id="filter-john">John</button>
             <button class="filter-btn" onclick="setArchiveFilter('darrell')" id="filter-darrell">Darrell</button>
             <button class="filter-btn" onclick="setArchiveFilter('kristie')" id="filter-kristie">Kristie</button>
+            <button class="filter-btn active" onclick="setArchiveFilter('all')" id="filter-all">All</button>
         </div>
 
         <p id="archiveStatus" style="text-align:center; color:#5b6b72; font-size:0.9rem;">Loading...</p>
@@ -854,7 +858,7 @@
                 html += `
                     <div class="archive-item">
                         <strong>${escapeHtml(a.name)}</strong><br>
-                        <small>${escapeHtml(dateStr)} • ${escapeHtml(a.program)} • ${escapeHtml(a.price || '')} ${officerName ? '• ' + escapeHtml(officerName) : ''}</small><br>
+                        <small>${escapeHtml(dateStr)} • ${escapeHtml(a.program)} • ${a.price ? '$' + escapeHtml(a.price) : ''} ${officerName ? '• ' + escapeHtml(officerName) : ''}</small><br>
                         <div style="display:flex;gap:8px;margin-top:10px;">
                             <button onclick="loadArchive('${escapeHtml(item.id)}')" style="flex:1;margin:0;padding:10px;font-size:0.95rem;">Load</button>
                             <button class="btn-danger" onclick="deleteArchive('${escapeHtml(item.id)}')" style="flex:1;margin:0;padding:10px;font-size:0.95rem;">Delete</button>
