@@ -108,6 +108,8 @@
         .auth-msg.ok { color: var(--deep); }
         .link-btn { background: none; border: 0; color: var(--slate); text-decoration: underline; font-family: inherit; font-weight: 600; font-size: 0.95rem; min-height: 44px; padding: 0 6px; width: auto; margin: 4px 0 0; }
         .who-bar { text-align: center; font-size: 0.85rem; color: #5b6b72; margin: 6px 0 0; }
+        #toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--deep); color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.2); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; max-width: 90vw; text-align: center; }
+        #toast.show { opacity: 1; }
         .verify-line { margin-top: calc(6px * var(--s, 1)); }
 
         @media print {
@@ -125,6 +127,8 @@
     </style>
 </head>
 <body class="auth-pending">
+
+    <div id="toast" class="no-print" role="status" aria-live="polite"></div>
 
     <div class="slide-card no-print" id="authView">
         <div class="logo-preview">
@@ -223,6 +227,7 @@
             <button class="btn-outline" onclick="saveToArchives()">Save letter</button>
             <button class="btn-outline" onclick="showArchives()">Saved letters</button>
         </div>
+        <button class="btn-quiet" onclick="resetPortal()">Start a new letter / clear form</button>
         <p class="who-bar"><span id="whoAmI"></span> &bull; <button type="button" class="link-btn" style="min-height:0;padding:0" onclick="signOutNow()">Sign out</button></p>
         <p class="card-foot"><span class="nowrap">Home Mortgage Solutions, LLC NMLS 168687</span> &bull; <span class="nowrap">Equal Housing Opportunity</span></p>
     </div>
@@ -771,6 +776,12 @@
             }
         }
 
+        let lastSavedSig = null, toastTimer = null;
+        function showToast(text) {
+            const t = document.getElementById('toast'); t.textContent = text; t.classList.add('show');
+            clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+        }
+
         async function saveToArchives() {
             const name = document.getElementById('custName').value.trim();
             if (!name) {
@@ -792,9 +803,13 @@
                 createdAtLocal: new Date().toLocaleString('en-US')
             };
 
+            const sig = JSON.stringify([entry.name, entry.program, entry.price, entry.downAmt, entry.downPct, entry.propAddr, entry.agentName, entry.signatory, entry.extraReq]);
+            if (sig === lastSavedSig) { showToast('Already saved'); return; }
             try {
                 await ensureSignedIn();
                 await db.collection('hms_preapprovals').add(entry);
+                lastSavedSig = sig;
+                showToast('Saved for 90 days');
             } catch (err) {
                 console.error(err);
                 alert("Error saving. Check your internet connection.");
