@@ -97,7 +97,7 @@
         .top-clear-btn { margin: 0 0 18px; min-height: 44px; padding: 10px; font-size: 0.95rem; }
         
         /* Sign-in screen */
-        body.auth-pending > * { visibility: hidden; }
+        body.auth-pending #authView, body.auth-pending #inputSlide, body.auth-pending #documentView, body.auth-pending #archiveView { display: none !important; }
         #authView { display: none; }
         body.need-auth #authView { display: block; }
         body.need-auth #inputSlide, body.need-auth #documentView, body.need-auth #archiveView { display: none !important; }
