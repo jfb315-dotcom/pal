@@ -387,15 +387,6 @@
             try {
                 const doc = await db.collection('hms_private').doc('signatures').get();
                 signatures = doc.exists ? doc.data() : {};
-                if (!signatures.john) {
-                    // One-time move of John's signature from the old public file into the database.
-                    const r = await fetch('john-sig.png', { cache: 'no-store' });
-                    if (r.ok) {
-                        const dataUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; r.blob().then(b => fr.readAsDataURL(b)); });
-                        await db.collection('hms_private').doc('signatures').set({ john: dataUrl }, { merge: true });
-                        signatures.john = dataUrl;
-                    }
-                }
             } catch (e) { console.error('Signature load failed', e); }
         }
 
